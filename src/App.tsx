@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { Todo } from './types';
 import { TodoInput } from './components/Todo/TodoInput';
 import { TodoItem } from './components/Todo/TodoItem';
@@ -6,7 +6,17 @@ import { RagSearch } from './components/Rag/RagSearch';
 import './index.css';
 
 export const App: React.FC = () => {
-  const [todos, setTodos] = useState<Todo[]>([]);
+  const [todos, setTodos] = useState<Todo[]>(() => {
+    const saved = localStorage.getItem('todo');
+    if (saved?.trim()) {
+      return JSON.parse(saved);
+    }
+    return [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem('todo', JSON.stringify(todos));
+  }, [todos]);
 
   const addTodo = (text: string) => {
     const newTodo = { id: crypto.randomUUID(), text: text, done: false };
